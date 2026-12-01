@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trig Team</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e16;--pn:#121726;--tx:#e8ecf5;--mu:#8b93a7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:manipulation;user-select:none}
+#g{display:grid;grid-template:1fr 1fr/1fr 1fr;gap:4px;height:100%;padding:4px}
+#g.hit{animation:sh .35s}
+@keyframes sh{0%,100%{transform:none}20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(4px,2px)}}
+.panel{display:flex;flex-direction:column;gap:5px;padding:6px;background:var(--pn);border:2px solid var(--c);border-radius:12px;overflow:hidden;min-height:0}
+.flip{transform:rotate(180deg)}
+.hd{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--c);font-size:13px;letter-spacing:.1em}
+.st{font-size:11px;letter-spacing:0;color:var(--tx);font-weight:600}
+.hb{height:4px;background:#242c45;border-radius:2px;overflow:hidden}.hb i{display:block;height:100%;background:#66bb6a;width:100%}
+.ins{font-size:clamp(14px,2.6vw,22px);min-height:2.6em;line-height:1.3}
+.ins b{color:var(--c)}.ex{display:inline-block;background:#1d2438;padding:1px 8px;border-radius:8px;font-weight:700;white-space:nowrap}
+.mu{color:var(--mu)}
+.bar{height:7px;background:#1d2438;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c);width:0}
+.cs{display:flex;flex-direction:column;gap:5px;flex:1;min-height:0;justify-content:space-around}
+.ctl{background:#171d30;border-radius:10px;padding:5px 7px}
+.ctl h4{margin:0 0 3px;font-size:11px;letter-spacing:.08em;color:var(--mu)}
+.opts{display:flex;gap:4px}
+.opts button{flex:1;min-height:34px;border:0;border-radius:7px;background:#242c45;color:var(--tx);font-size:clamp(11px,1.9vw,16px);font-weight:600;padding:0}
+.opts button.on{background:var(--c);color:#0b0e16}
+input[type=range]{width:100%;margin:2px 0;accent-color:var(--c);height:26px}
+.tk{display:flex;justify-content:space-between;font-size:11px;color:var(--mu)}.tk .on{color:var(--c);font-weight:700}
+.kp{display:flex;gap:6px;align-items:stretch}.ke{min-width:64px;background:#0d1120;border-radius:7px;padding:4px 6px;font-size:18px;font-weight:700;text-align:right;display:flex;align-items:center;justify-content:flex-end;color:var(--c)}
+.pad{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.pad button{min-height:28px;border:0;border-radius:6px;background:#242c45;color:var(--tx);font-size:14px;font-weight:600;padding:0}
+.pad .ok{background:var(--c);color:#0b0e16}
+#ov{position:fixed;inset:0;background:#0b0e16f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:9;text-align:center;padding:24px}
+#ov h1{margin:0;font-size:clamp(28px,6vw,48px)}#ov p{max-width:600px;margin:0;color:var(--mu);line-height:1.5}
+#ov button{font-size:20px;padding:12px 32px;border:0;border-radius:12px;background:#4dd0e1;color:#0b0e16;font-weight:700}
+.bt{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.row{font-size:18px;font-weight:700}
+</style></head><body>
+<div id="g"></div>
+<div id="ov"></div>
+<script>
+const $=s=>document.querySelector(s),rnd=a=>a[Math.floor(Math.random()*a.length)],ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),shuf=a=>[...a].sort(()=>Math.random()-.5);
+const COL=['#ff5252','#66bb6a','#ffd54f','#42a5f5'],PN=['RED','GREEN','YELLOW','BLUE'],NM=['ION DRIVE','FLUX COIL','WARP CORE','QUARK VALVE','NOVA SHIELD','PLASMA GATE','HULL PRESS','GYRO LOCK','TACHYON ARRAY','LASER BANK','STAR MAP','DARK MATTER'];
+const MAXL=8,LT=60;
+const R=x=>{const r=Math.round(x*100)/100;return r===0?0:r},FN={sin:Math.sin,cos:Math.cos,tan:Math.tan};
+const val=(f,a)=>R(FN[f](a*Math.PI/180)),fmt=x=>R(x).toFixed(2);
+const ref=a=>{const r=((a%360)+360)%360;return r<=90?r:r<=180?180-r:r<=270?r-180:360-r};
+function gen(L){const t=Math.min(L,4);for(;;){const f=rnd(t==1?['sin','cos']:['sin','cos','tan']);
+const a=5*(t==1?ri(19,71):t==2?ri(-72,72):t==3?ri(-108,108):ri(-180,180));
+if(a>=0&&a<=90)continue;if(f=='tan'&&((a%180)+180)%180==90)continue;
+return{s:`${f}(${a<0?'\u2212':''}${Math.abs(a)}\u00b0)`,f,a,ans:val(f,a)}}}
+const rv=()=>R(val(rnd(['sin','cos']),5*ri(0,18))*(Math.random()<.5?-1:1));
+function randOpts(){const S=new Set();while(S.size<5)S.add(rv());return[...S].sort((x,y)=>x-y)}
+function opts(q){const r=ref(q.a),s=q.ans<0?-1:1,S=new Set([q.ans]),ok=x=>isFinite(x)&&Math.abs(x)<50;
+const cd=shuf([-q.ans,s*val(q.f,90-r),-s*val(q.f,90-r),s*val(q.f,r+5<=90?r+5:r-5),s*val(q.f,r-5>=0?r-5:r+5)]).map(R).filter(ok);
+for(const x of cd){if(S.size>=5)break;S.add(x)}while(S.size<5)S.add(rv());return[...S].sort((x,y)=>x-y)}
+let C,A,hull,score,L,run,qd,tgt,t0,nextQ,pts,errs,flip,pq,qi;
+const nCtl=()=>Math.min(3,L),maxAct=()=>Math.min(4,1+Math.floor(L/2)),tg=()=>L+3;
+function ctlHTML(c,i){let h=`<h4>${c.name}</h4>`;
+if(c.type=='btn')h+=`<div class="opts">${c.opts.map(k=>`<button data-c="${i}" data-k="${k}" class="${k==c.val?'on':''}">${fmt(k)}</button>`).join('')}</div>`;
+else if(c.type=='lever'){const on=c.opts.indexOf(c.val);h+=`<input type="range" min="0" max="4" step="1" value="${on}" data-c="${i}"><div class="tk">${c.opts.map((k,j)=>`<span class="${j==on?'on':''}">${fmt(k)}</span>`).join('')}</div>`}
+else h+=`<div class="kp"><div class="ke">${c.entry||'&nbsp;'}</div><div class="pad">${[1,2,3,4,5,6,7,8,9,0,'.','\u00b1'].map(d=>`<button data-c="${i}" data-d="${d}">${d}</button>`).join('')}<button data-c="${i}" data-d="C">C</button><button class="ok" data-c="${i}" data-d="OK">OK</button></div></div>`;return h}
+const draw=i=>{const e=$('#c'+i);if(e)e.innerHTML=ctlHTML(C[i],i)};
+function showIns(p){const q=A[p];$('#i'+p).innerHTML=q?`Set <b>${C[q.ci].name}</b> to <span class="ex">${q.s}</span>`:'<span class="mu">Standing by…</span>'}
+function startLevel(){tgt=tg();qd=0;qi=0;pq=shuf([0,1,2,3]);A=[null,null,null,null];C.forEach(c=>{c.q=null;c.entry=''});
+const g=$('#g');g.innerHTML='';
+(flip?[2,3,0,1]:[0,1,2,3]).forEach(p=>{const d=document.createElement('div');d.className='panel'+(flip&&p>1?' flip':'');d.style.setProperty('--c',COL[p]);
+d.innerHTML=`<div class="hd"><span>${PN[p]}</span><span class="st"></span></div><div class="hb"><i></i></div><div class="ins" id="i${p}"></div><div class="bar"><i id="b${p}"></i></div><div class="cs">${C.map((c,i)=>c.owner==p&&c.j<nCtl()?`<div class="ctl" id="c${i}">${ctlHTML(c,i)}</div>`:'').join('')}</div>`;g.appendChild(d)});
+for(let p=0;p<4;p++)showIns(p);
+$('#ov').style.display='none';run=true;t0=performance.now();nextQ=t0+ri(1500,3500);requestAnimationFrame(tick)}
+function newGame(){hull=100;score=0;L=1;pts=[0,0,0,0];errs=[0,0,0,0];
+C=shuf(NM).map((name,i)=>{const j=i%3,op=randOpts();return{name,owner:Math.floor(i/3),j,type:['btn','lever','keypad'][j],opts:op,val:rnd(op),q:null,entry:''}});intro()}
+function ov(h,m,b,f,b2,f2){const o=$('#ov');o.innerHTML=`<h1>${h}</h1>${m}<div class="bt"><button>${b}</button>${b2?`<button>${b2}</button>`:''}</div>`;o.style.display='flex';const k=o.querySelectorAll('button');k[0].onclick=f;if(b2)k[1].onclick=f2}
+function seatOv(){ov('Where is everyone sitting?','<p>Choose how the four panels face.</p>','Opposite sides',()=>{flip=true;newGame()},'Same side',()=>{flip=false;newGame()})}
+function intro(){const n=['Practice round: each of you reads one question for a teammate and answers one for someone else. sin and cos of angles from 95\u00b0 to 355\u00b0, one row of buttons each.','New: a lever on each panel, tan questions and negative angles.','New: a keypad on each panel. Tap out the answer, including the \u00b1 and decimal point, then OK. Angles up to \u00b1540\u00b0.','All angles from \u2212900\u00b0 to 900\u00b0.','Same questions, but more at once and less time.'][Math.min(L,5)-1];
+ov('Level '+L,`<p>${n}<br>Answer <b>${tg()}</b> questions within 60 seconds. ${L==1?'No damage in this practice round.':'Ship health never heals!'}</p>`,'Go',startLevel)}
+function spawn(){const free=[0,1,2,3].filter(p=>!A[p]);if(!free.length||A.filter(Boolean).length>=maxAct())return;
+let p=rnd(free),cands;const ix=C.map((c,i)=>i).filter(i=>C[i].j<nCtl()&&!C[i].q);
+if(L==1){if(qi>3)return;p=pq[qi];const o=pq[(qi+1)%4];if(A[p]||C[o*3].q)return;cands=[o*3];qi++}
+else{const mine=ix.filter(i=>C[i].owner==p),oth=ix.filter(i=>C[i].owner!=p);cands=Math.random()<.1&&mine.length?mine:oth;if(!cands.length)cands=mine}
+if(!cands.length)return;
+const ci=rnd(cands),c=C[ci],q=gen(L);A[p]={p,ci,s:q.s,ans:q.ans,t0:performance.now(),dur:L==1?1e12:Math.max(15,30-2*L)*1000};c.q=A[p];
+if(c.type!='keypad'){c.opts=opts(q);c.val=rnd(c.opts.filter(x=>x!=q.ans))}c.entry='';
+ix.filter(i=>i!=ci&&C[i].type!='keypad'&&Math.random()<.7&&!C[i].opts.includes(q.ans)).forEach(i=>{const d=C[i],k=rnd(d.opts.filter(x=>x!=d.val));d.opts=d.opts.map(x=>x==k?q.ans:x).sort((x,y)=>x-y);draw(i)});
+draw(ci);showIns(p)}
+function clear(p){const q=A[p];if(!q)return;C[q.ci].q=null;C[q.ci].entry='';draw(q.ci);A[p]=null;showIns(p);$('#b'+p).style.width='0'}
+function hurt(n,o){if(L==1)n=0;hull-=n;const g=$('#g');g.classList.remove('hit');void g.offsetWidth;g.classList.add('hit');if(o!=null){errs[o]++;pts[o]-=3}}
+function answer(i,v){const c=C[i],q=c.q;
+if(q&&Math.abs(v-q.ans)<.001){score+=10*L;pts[q.p]+=10;if(c.owner!=q.p)pts[c.owner]+=10;if(c.type!='keypad')c.val=v;clear(q.p);qd++;if(qd>=tgt)winLevel();return}
+hurt(5,c.owner);if(c.type=='keypad')c.entry='';else c.val=v;draw(i)}
+function winLevel(){run=false;const rem=Math.max(0,LT-(performance.now()-t0)/1000),b=Math.ceil(rem)*2;score+=b;
+if(L>=MAXL)return end(true);L++;ov('Level complete!',`<p>${Math.ceil(rem)}s left: <b>+${b}</b> early-finish bonus.<br>Team score: <b>${score}</b></p>`,'Next level',intro)}
+function end(win){run=false;const m=Math.max(...pts),mv=[0,1,2,3].filter(p=>pts[p]==m);
+const rows=[0,1,2,3].sort((a,b)=>pts[b]-pts[a]).map(p=>`<div class="row" style="color:${COL[p]}">${PN[p]}: ${pts[p]} pts${mv.includes(p)?' \u2605 MVP':''}</div>`).join('');
+ov(win?'Mission complete!':'Mission failed',`<p>${win?'You cleared every level.':'Reached level '+L+'.'} Ship health: ${Math.max(0,Math.round(hull))}%</p><div class="row">Team score: ${score}</div>${rows}`,'Play again',seatOv)}
+$('#g').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!run)return;const i=+b.dataset.c,c=C[i];
+if(b.dataset.k!=null){if(+b.dataset.k!=c.val)answer(i,+b.dataset.k)}
+else if(b.dataset.d!=null){const d=b.dataset.d;
+if(d=='C')c.entry='';else if(d=='OK'){answer(i,parseFloat(c.entry));return}
+else if(d=='\u00b1')c.entry=c.entry[0]=='-'?c.entry.slice(1):'-'+c.entry;
+else if(c.entry.length<6&&!(d=='.'&&c.entry.includes('.')))c.entry+=d;
+draw(i)}});
+$('#g').addEventListener('change',e=>{const r=e.target;if(r.type=='range'&&run){const i=+r.dataset.c,v=C[i].opts[+r.value];if(v!=C[i].val)answer(i,v)}});
+function tick(now){if(!run)return;const rem=LT-(now-t0)/1000;
+for(let p=0;p<4;p++){const q=A[p];if(!q)continue;const t=(now-q.t0)/q.dur;$('#b'+p).style.width=Math.max(0,100-t*100)+'%';if(t>=1){hurt(10);clear(p)}}
+if(now>=nextQ){spawn();nextQ=now+ri(Math.max(1500,4000-300*L),Math.max(3000,9000-700*L))}
+document.querySelectorAll('.hb i').forEach(e=>{e.style.width=Math.max(0,hull)+'%';e.style.background=hull>50?'#66bb6a':hull>25?'#ffa726':'#ef5350'});
+const st=`L${L} \u00b7 ${qd}/${tgt} \u00b7 ${Math.max(0,Math.ceil(rem))}s \u00b7 \u2665${Math.max(0,Math.round(hull))} \u00b7 ${score} pts`;document.querySelectorAll('.st').forEach(e=>e.textContent=st);
+if(hull<=0||rem<=0){end(false);return}
+requestAnimationFrame(tick)}
+ov('Trig Team','<p>Four crew, one screen, one printed reference sheet each. Your question shows only on <em>your</em> panel (and occasionally the control to set is on your own panel too). Use symmetry to turn the angle into a value from the table, then get the owner of the named control to set it. The same value may appear on several panels, but only the control named in the question counts. Wrong settings and unanswered questions damage the ship, and it never heals.</p>','Launch',seatOv);
+</script></body></html>
